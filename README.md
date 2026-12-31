@@ -1,0 +1,68 @@
+# HAL 9000 logon screen — 2001: A Space Odyssey
+
+SDDM greeter theme: the monochrome SDDM theme restyled for *2001: A Space
+Odyssey* — HAL 9000 video background, password-only login, hand-drawn
+Gruvbox-family icons, and the three square buttons (power / reboot / session)
+stacked vertically in the bottom-left corner.
+
+![logon screen](screenshots/logonscreen.png)
+
+## What's inside
+
+- `sddm-themes/monochrome/` — the complete theme: `Main.qml` (background video
+  layer via `MediaPlayer`), `Components/LoginPanel.qml` (password-only login,
+  bottom-left button stack, text-only Switch User bottom-right),
+  `icons/*.svg` (Gruvbox-style glyphs), `theme.conf`, `metadata.desktop`.
+- `sddm-config/hal-video-sw-decode.conf` — systemd drop-in forcing software
+  FFmpeg decode in SDDM.
+- `scripts/hal9000-login-fix.sh` — installs the drop-in
+  (`sudo bash scripts/hal9000-login-fix.sh`).
+- `screenshots/logonscreen.png`
+
+## Requirements
+
+- `hal9000.mp4` (1080p h264, ~302 MB, silent, looping) — **not included**
+  (exceeds GitHub's 100 MB per-file limit). Put it at
+  `/usr/share/sddm/themes/monochrome/hal9000.mp4`. Regenerate from your own
+  copy of the film:
+
+  ```sh
+  ffmpeg -i SOURCE -an -c:v libx264 -crf 18 -preset slow \
+         -pix_fmt yuv420p -vf scale=1920:1080 -movflags +faststart hal9000.mp4
+  ```
+
+## Install
+
+1. `sudo cp -r sddm-themes/monochrome /usr/share/sddm/themes/`
+2. Place `hal9000.mp4` in the theme directory.
+3. Set `Current=monochrome` under `[Theme]` in `/etc/sddm.conf`.
+4. `sudo bash scripts/hal9000-login-fix.sh` (software-decode drop-in)
+5. `sudo systemctl restart sddm` (or reboot).
+
+## Layout notes
+
+- Password-only login; the username field is collapsed and revealed by the
+  text-only **Switch User** button (bottom-right).
+- Three square buttons stacked in the bottom-left corner, top to bottom:
+  **power → reboot → session gear**. The session popup opens rightward so it
+  stays on screen.
+- Sleep button removed.
+
+## Why the software-decode drop-in
+
+Qt 6.12's FFmpeg backend tries CUDA/NVDEC hardware decode first. When VRAM is
+occupied (e.g. by a local AI stack), `cuvidCreateDecoder` fails with
+`CUDA_ERROR_OUT_OF_MEMORY` and the greeter aborts — the login screen never
+appears. `QT_FFMPEG_DECODING_HW_DEVICE_TYPES=,` disables all hardware backends;
+software decode is trivial CPU load for 1080p.
+
+## Known issue
+
+If you arrive here via the KDE lock screen's Switch User button, the handoff
+can fail with an SDDM socket error (pre-existing, SDDM-level, independent of
+this theme). The greeter itself works — type the password and log in directly.
+
+---
+
+Fan-made theme for personal use. *2001: A Space Odyssey* (1968) is a product
+of its rights holders; no film material is included in this repository.
