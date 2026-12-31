@@ -21,13 +21,18 @@ stacked vertically in the bottom-left corner.
 
 ## Requirements
 
-- `hal9000.mp4` (1080p h264, ~302 MB, silent, looping) — **not included**
-  (exceeds GitHub's 100 MB per-file limit). Put it at
-  `/usr/share/sddm/themes/monochrome/hal9000.mp4`. Regenerate from your own
-  copy of the film:
+- `hal9000.mp4` — **not included; the video is entirely yours to choose.**
+  The theme loops whatever file sits at that path, so use any video you
+  like: the HAL 9000 footage from *2001*, some other movie's computer
+  screens, your own render — anything. Put it at
+  `/usr/share/sddm/themes/monochrome/hal9000.mp4`.
+
+  Spec for best results: MP4 container, H.264 (`yuv420p`), video only (no
+  audio track), 1920×1080. Any resolution or aspect ratio works — the
+  output is aspect-cropped to fill the screen. Convert anything with:
 
   ```sh
-  ffmpeg -i SOURCE -an -c:v libx264 -crf 18 -preset slow \
+  ffmpeg -i YOUR_VIDEO -an -c:v libx264 -crf 18 -preset slow \
          -pix_fmt yuv420p -vf scale=1920:1080 -movflags +faststart hal9000.mp4
   ```
 
