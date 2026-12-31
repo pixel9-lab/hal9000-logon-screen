@@ -61,6 +61,31 @@ occupied (e.g. by a local AI stack), `cuvidCreateDecoder` fails with
 appears. `QT_FFMPEG_DECODING_HW_DEVICE_TYPES=,` disables all hardware backends;
 software decode is trivial CPU load for 1080p.
 
+## Qt 6.12 note: the greeter's phantom virtual keyboard
+
+On Qt 6.12 the X11 (xcb) greeter can show Qt's on-screen virtual keyboard in
+a corner, ignoring `QT_IM_MODULE` entirely: the xcb platform dlopens
+`libQt6VirtualKeyboard` directly right after init and builds the VK UI from
+the `QtQuick.VirtualKeyboard` QML module. Renaming the input-context plugin
+alone is not enough — both doors must be closed.
+
+Surgical fix (root; no package removal — Plasma hard-requires the VK QML
+module's capabilities, so `zypper rm` / `apt remove` cascades into removing
+Plasma itself):
+
+```sh
+# openSUSE / Fedora layout — locate both dirs on other distros
+# (`rpm -ql qt6-virtualkeyboard*` / `dpkg -L`)
+sudo mv /usr/lib64/qt6/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so \
+        /usr/lib64/qt6/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so.disabled
+sudo mv /usr/lib64/qt6/qml/QtQuick/VirtualKeyboard \
+        /usr/lib64/qt6/qml/QtQuick/VirtualKeyboard.disabled
+```
+
+Revert = the two `mv`s in reverse. A package update restores the renamed
+files — re-apply if the VK returns. The lock screen's own keyboard (KWin's
+native one) is unaffected; physical keyboard input is unaffected (XKB).
+
 ## Known issue
 
 If you arrive here via the KDE lock screen's Switch User button, the handoff
