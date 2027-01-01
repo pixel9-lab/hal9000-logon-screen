@@ -50,6 +50,51 @@ Item {
     visible: halPlayer.playbackState === MediaPlayer.PlayingState
     z: 2
   }
+  // 2001 minimal HAL port (2027-01-01): readability veil — subtle
+  // top/bottom darkening so chrome stays legible over the footage.
+  Rectangle {
+    anchors.fill: parent
+    z: 2
+    gradient: Gradient {
+      GradientStop { position: 0.00; color: "#59000000" }
+      GradientStop { position: 0.22; color: "#00000000" }
+      GradientStop { position: 0.72; color: "#00000000" }
+      GradientStop { position: 1.00; color: "#80000000" }
+    }
+  }
+  // 2001 minimal HAL port (2027-01-01): camera status — pulsing red
+  // dot, top left. The only ornament; the footage is the interface.
+  Item {
+    id: halStatus
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.margins: 24
+    height: 12
+    z: 3
+    Rectangle {
+      id: halDot
+      anchors.verticalCenter: parent.verticalCenter
+      width: 8
+      height: 8
+      radius: 4
+      color: config.halRed
+      SequentialAnimation on opacity {
+        loops: Animation.Infinite
+        NumberAnimation { from: 1; to: 0.25; duration: 800; easing.type: Easing.InOutQuad }
+        NumberAnimation { from: 0.25; to: 1; duration: 800; easing.type: Easing.InOutQuad }
+      }
+    }
+    Text {
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: halDot.right
+      anchors.leftMargin: 10
+      text: "HAL 9000 · ALL SYSTEMS NOMINAL"
+      color: config.textDim
+      font.family: config.Font
+      font.pixelSize: 10
+      font.capitalization: Font.AllUppercase
+    }
+  }
   Item {
     id: mainPanel
     z: 3

@@ -4,13 +4,27 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.2
 
 Item {
+  id: loginPanel
   property var user: userField.text
   property var password: passwordField.text
   property var session: sessionPanel.session
   // 2001: username field hidden by default; "Switch User" (bottom right) reveals it
   property bool showUserField: false
   property var inputHeight: 144
-  property var inputWidth: 256
+  property var inputWidth: 320
+  // 2001 minimal HAL port (2027-01-01): hint line + HAL's refusal on
+  // failed logon. Prototype: hal99-proto/prototype.html
+  property string hintText: "press enter to logon"
+  property bool hintError: false
+  Timer {
+    id: hintResetTimer
+    interval: 3000
+    repeat: false
+    onTriggered: {
+      loginPanel.hintText = "press enter to logon"
+      loginPanel.hintError = false
+    }
+  }
   Rectangle {
     id: loginBackground
     anchors {
@@ -112,6 +126,8 @@ Item {
     width: inputWidth
     anchors {
       verticalCenter: parent.verticalCenter
+      // 2001: raised in two steps (2027-01-01 feedback: -120, then again)
+      verticalCenterOffset: -240
       horizontalCenter: parent.horizontalCenter
     }
     UserField {
@@ -129,9 +145,10 @@ Item {
       PasswordField {
         id: passwordField
         Layout.preferredWidth: (inputWidth - loginButton.width - row.spacing)
-        Layout.preferredHeight: 30
+        Layout.preferredHeight: 38
         onAccepted: loginButton.clicked()
       }
+      // 2001: ghost arrow — no box, dim icon, brightens on hover
       Button {
         id: loginButton
         Layout.preferredWidth: 30
@@ -140,75 +157,24 @@ Item {
         hoverEnabled: true
         icon {
           source: Qt.resolvedUrl("../icons/login.svg")
-          color: config.textDefault
+          color: loginButton.hovered ? config.textBright : config.textDim
         }
-        background: Rectangle {
-          id: buttonBackground
-          gradient: Gradient {
-            GradientStop { id: gradientStop0; position: 0.0; color: config.buttonBgNormal }
-            GradientStop { id: gradientStop1; position: 1.0; color: config.buttonBgNormal }
-          }
-          border.color: config.buttonBorderNormal
-          border.width: 1
-          radius: 2
-          opacity: config.opacityDefault
-        }
-        states: [
-          State {
-            name: "pressed"
-            when: loginButton.down
-            PropertyChanges {
-              target: buttonBackground
-              border.color: config.buttonBorderPressed
-              opacity: 1
-            }
-            PropertyChanges {
-              target: gradientStop0
-              color: config.buttonBgPressed
-            }
-            PropertyChanges {
-              target: gradientStop1
-              color: config.buttonBgPressed
-            }
-          },
-          State {
-            name: "hovered"
-            when: loginButton.hovered
-            PropertyChanges {
-              target: buttonBackground
-              border.color: config.buttonBorderHovered
-              opacity: 1
-            }
-            PropertyChanges {
-              target: gradientStop0
-              color: config.buttonBgHovered0
-            }
-            PropertyChanges {
-              target: gradientStop1
-              color: config.buttonBgHovered1
-            }
-          },
-          State {
-            name: "enabled"
-            when: loginButton.enabled
-            PropertyChanges {
-              target: buttonBackground
-            }
-            PropertyChanges {
-              target: buttonBackground
-            }
-          }
-        ]
-        transitions: Transition {
-          PropertyAnimation {
-            properties: "color"
-            duration: 300
-          }
-        }
+        background: Item {}
         onClicked: {
           sddm.login(user, password, session)
         }
       }
+    }
+    // 2001: hint line — HAL's voice on refusal
+    Text {
+      id: hintLine
+      width: parent.width
+      text: loginPanel.hintText
+      color: loginPanel.hintError ? "#c9c9cc" : config.textFaint
+      font.family: config.Font
+      font.pixelSize: loginPanel.hintError ? 12 : 10
+      font.capitalization: loginPanel.hintError ? Font.MixedCase : Font.AllUppercase
+      horizontalAlignment: Text.AlignHCenter
     }
   }
   Connections {
@@ -217,6 +183,11 @@ Item {
     function onLoginFailed() {
       passwordField.text = ""
       passwordField.focus = true
+      // 2001: HAL's refusal — the prototype's beat on the real
+      // auth-failure path
+      loginPanel.hintText = "i'm afraid i can't do that, dave."
+      loginPanel.hintError = true
+      hintResetTimer.restart()
     }
   }
 }
