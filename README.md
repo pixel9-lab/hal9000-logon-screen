@@ -3,8 +3,9 @@
 SDDM greeter theme: the monochrome SDDM theme restyled for *2001: A Space
 Odyssey* — the HAL 9000 monitoring-loop footage plays behind a minimal
 interface: a pulsing status dot ("HAL 9000 · ALL SYSTEMS NOMINAL"), a hairline
-password field raised into the upper third, a faint ghost submit arrow, and a
-hint line that doubles as the wrong-password refusal. Password-only login,
+password field raised into the upper third with a return-symbol (⏎) submit —
+no placeholder, no hint line; on a wrong password HAL's refusal appears
+briefly. Password-only login,
 hand-drawn Gruvbox-family icons, and the three square buttons (power / reboot /
 session) stacked vertically in the bottom-left corner.
 
@@ -14,9 +15,9 @@ session) stacked vertically in the bottom-left corner.
 
 - `sddm-themes/monochrome/` — the complete theme: `Main.qml` (background video
   layer via `MediaPlayer`, status line), `Components/LoginPanel.qml`
-  (password-only login, hint line, refusal beat, ghost submit arrow,
+  (password-only login, refusal beat, return-symbol submit,
   bottom-left button stack, text-only Switch User bottom-right),
-  `Components/PasswordField.qml` (hairline underline field, `passphrase`
+  `Components/PasswordField.qml` (hairline underline field, bare — no
   placeholder), `icons/*.svg` (Gruvbox-style glyphs), `theme.conf`,
   `metadata.desktop`.
 - `sddm-config/hal-video-sw-decode.conf` — systemd drop-in forcing software
@@ -56,11 +57,11 @@ session) stacked vertically in the bottom-left corner.
 - The prompt block is raised into the upper third of the screen (field center
   ≈ 33% of screen height), under a dark veil gradient that keeps the text
   readable over bright footage.
-- Password-only hairline field: thin underline, `passphrase` placeholder, faint
-  ghost arrow to the right (no reveal/eye icon).
+- Password-only hairline field: thin underline, bare (no placeholder), return
+  symbol (⏎) to the right (no reveal/eye icon).
 - Status dot top-left: pulsing red dot + `HAL 9000 · ALL SYSTEMS NOMINAL`.
-- Hint line under the field: `PRESS ENTER TO LOGON` (rendered uppercase). On a
-  wrong password it becomes `I'm afraid I can't do that`.
+- No static hint line. On a wrong password the refusal
+  `I'm afraid I can't do that` appears under the field for 3 seconds.
 - Password-only login; the username field is collapsed and revealed by the
   text-only **Switch User** button (bottom-right).
 - Three square buttons stacked in the bottom-left corner, top to bottom:

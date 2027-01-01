@@ -8,8 +8,6 @@ TextField {
   id: passwordField
   focus: true
   selectByMouse: true
-  placeholderText: "passphrase"
-  placeholderTextColor: config.textFaint
   echoMode: TextInput.Password
   passwordMaskDelay: config.PasswordShowLastLetter
   selectionColor: config.textBright

@@ -12,17 +12,16 @@ Item {
   property bool showUserField: false
   property var inputHeight: 144
   property var inputWidth: 320
-  // 2001 minimal HAL port (2027-01-01): hint line + HAL's refusal on
-  // failed logon. Prototype: hal99-proto/prototype.html
-  property string hintText: "press enter to logon"
-  property bool hintError: false
+  // 2001 minimal HAL port (2027-01-01): refusal line — HAL's voice on
+  // failed logon. Static hint removed 2027-01-01 (bare field).
+  // Prototype: hal99-proto/prototype.html
+  property string hintText: ""
   Timer {
     id: hintResetTimer
     interval: 3000
     repeat: false
     onTriggered: {
-      loginPanel.hintText = "press enter to logon"
-      loginPanel.hintError = false
+      loginPanel.hintText = ""
     }
   }
   Rectangle {
@@ -148,7 +147,7 @@ Item {
         Layout.preferredHeight: 38
         onAccepted: loginButton.clicked()
       }
-      // 2001: ghost arrow — no box, dim icon, brightens on hover
+      // 2001: return symbol (⏎) — no box, dim, brightens on hover
       Button {
         id: loginButton
         Layout.preferredWidth: 30
@@ -156,7 +155,7 @@ Item {
         enabled: user != "" && password != "" ? true : false
         hoverEnabled: true
         icon {
-          source: Qt.resolvedUrl("../icons/login.svg")
+          source: Qt.resolvedUrl("../icons/return.svg")
           color: loginButton.hovered ? config.textBright : config.textDim
         }
         background: Item {}
@@ -165,15 +164,15 @@ Item {
         }
       }
     }
-    // 2001: hint line — HAL's voice on refusal
+    // 2001: refusal line — HAL's voice on failure (hidden while empty)
     Text {
       id: hintLine
       width: parent.width
+      visible: text !== ""
       text: loginPanel.hintText
-      color: loginPanel.hintError ? "#c9c9cc" : config.textFaint
+      color: "#c9c9cc"
       font.family: config.Font
-      font.pixelSize: loginPanel.hintError ? 12 : 10
-      font.capitalization: loginPanel.hintError ? Font.MixedCase : Font.AllUppercase
+      font.pixelSize: 12
       horizontalAlignment: Text.AlignHCenter
     }
   }
@@ -186,7 +185,6 @@ Item {
       // 2001: HAL's refusal — the prototype's beat on the real
       // auth-failure path
       loginPanel.hintText = "I'm afraid I can't do that"
-      loginPanel.hintError = true
       hintResetTimer.restart()
     }
   }
