@@ -1,18 +1,23 @@
 # HAL 9000 logon screen — 2001: A Space Odyssey
 
 SDDM greeter theme: the monochrome SDDM theme restyled for *2001: A Space
-Odyssey* — HAL 9000 video background, password-only login, hand-drawn
-Gruvbox-family icons, and the three square buttons (power / reboot / session)
-stacked vertically in the bottom-left corner.
+Odyssey* — the HAL 9000 monitoring-loop footage plays behind a minimal
+interface: a pulsing status dot ("HAL 9000 · ALL SYSTEMS NOMINAL"), a hairline
+password field raised into the upper third, a faint ghost submit arrow, and a
+hint line that doubles as the wrong-password refusal. Password-only login,
+hand-drawn Gruvbox-family icons, and the three square buttons (power / reboot /
+session) stacked vertically in the bottom-left corner.
 
 ![logon screen](screenshots/logonscreen.png)
 
 ## What's inside
 
 - `sddm-themes/monochrome/` — the complete theme: `Main.qml` (background video
-  layer via `MediaPlayer`), `Components/LoginPanel.qml` (password-only login,
-  bottom-left button stack, text-only Switch User bottom-right),
-  `icons/*.svg` (Gruvbox-style glyphs), `theme.conf`, `metadata.desktop`.
+  layer via `MediaPlayer`, status line), `Components/LoginPanel.qml`
+  (password-only login, hint line, refusal beat, bottom-left button stack,
+  text-only Switch User bottom-right), `Components/PasswordField.qml`
+  (hairline underline field, ghost arrow), `icons/*.svg` (Gruvbox-style
+  glyphs), `theme.conf`, `metadata.desktop`.
 - `sddm-config/hal-video-sw-decode.conf` — systemd drop-in forcing software
   FFmpeg decode in SDDM.
 - `scripts/hal9000-login-fix.sh` — installs the drop-in
@@ -40,12 +45,21 @@ stacked vertically in the bottom-left corner.
 
 1. `sudo cp -r sddm-themes/monochrome /usr/share/sddm/themes/`
 2. Place `hal9000.mp4` in the theme directory.
-3. Set `Current=monochrome` under `[Theme]` in `/etc/sddm.conf`.
+3. Set `Current=monochrome` under `[Theme]` in `/etc/sddm.conf` (or a drop-in
+   under `/etc/sddm.conf.d/`).
 4. `sudo bash scripts/hal9000-login-fix.sh` (software-decode drop-in)
 5. `sudo systemctl restart sddm` (or reboot).
 
 ## Layout notes
 
+- The prompt block is raised into the upper third of the screen (field center
+  ≈ 33% of screen height), under a dark veil gradient that keeps the text
+  readable over bright footage.
+- Password-only hairline field: thin underline, `passphrase` placeholder, faint
+  ghost arrow to the right (no reveal/eye icon).
+- Status dot top-left: pulsing red dot + `HAL 9000 · ALL SYSTEMS NOMINAL`.
+- Hint line under the field: `PRESS ENTER TO LOGON` (rendered uppercase). On a
+  wrong password it becomes `I'm afraid I can't do that`.
 - Password-only login; the username field is collapsed and revealed by the
   text-only **Switch User** button (bottom-right).
 - Three square buttons stacked in the bottom-left corner, top to bottom:
