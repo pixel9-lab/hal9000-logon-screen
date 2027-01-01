@@ -14,10 +14,11 @@ session) stacked vertically in the bottom-left corner.
 
 - `sddm-themes/monochrome/` — the complete theme: `Main.qml` (background video
   layer via `MediaPlayer`, status line), `Components/LoginPanel.qml`
-  (password-only login, hint line, refusal beat, bottom-left button stack,
-  text-only Switch User bottom-right), `Components/PasswordField.qml`
-  (hairline underline field, ghost arrow), `icons/*.svg` (Gruvbox-style
-  glyphs), `theme.conf`, `metadata.desktop`.
+  (password-only login, hint line, refusal beat, ghost submit arrow,
+  bottom-left button stack, text-only Switch User bottom-right),
+  `Components/PasswordField.qml` (hairline underline field, `passphrase`
+  placeholder), `icons/*.svg` (Gruvbox-style glyphs), `theme.conf`,
+  `metadata.desktop`.
 - `sddm-config/hal-video-sw-decode.conf` — systemd drop-in forcing software
   FFmpeg decode in SDDM.
 - `scripts/hal9000-login-fix.sh` — installs the drop-in
