@@ -185,7 +185,7 @@ Item {
       passwordField.focus = true
       // 2001: HAL's refusal — the prototype's beat on the real
       // auth-failure path
-      loginPanel.hintText = "i'm afraid i can't do that, dave."
+      loginPanel.hintText = "I'm afraid I can't do that"
       loginPanel.hintError = true
       hintResetTimer.restart()
     }
