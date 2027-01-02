@@ -24,6 +24,12 @@ session) stacked vertically in the bottom-left corner.
   FFmpeg decode in SDDM.
 - `scripts/hal9000-login-fix.sh` — installs the drop-in
   (`sudo bash scripts/hal9000-login-fix.sh`).
+- `fonts/` — IBM Plex Mono (all weights + italics, SIL Open Font License —
+  `fonts/OFL.txt`). The theme's `theme.conf` sets `Font="IBM Plex Mono"`; the
+  greeter runs as the `sddm` user and cannot see per-user font dirs, so the
+  fonts must be installed system-wide: `sudo bash scripts/install-fonts.sh`
+  (idempotent; copies to `/usr/share/fonts/truetype/ibm-plex-mono` +
+  `fc-cache`).
 - `screenshots/logonscreen.png`
 
 ## Requirements
@@ -49,8 +55,9 @@ session) stacked vertically in the bottom-left corner.
 2. Place `hal9000.mp4` in the theme directory.
 3. Set `Current=monochrome` under `[Theme]` in `/etc/sddm.conf` (or a drop-in
    under `/etc/sddm.conf.d/`).
-4. `sudo bash scripts/hal9000-login-fix.sh` (software-decode drop-in)
-5. `sudo systemctl restart sddm` (or reboot).
+4. `sudo bash scripts/install-fonts.sh` (IBM Plex Mono — the theme's font)
+5. `sudo bash scripts/hal9000-login-fix.sh` (software-decode drop-in)
+6. `sudo systemctl restart sddm` (or reboot).
 
 ## Layout notes
 
